@@ -29,6 +29,14 @@ def main(argv=None):
     p = sub.add_parser("blocklist"); p.add_argument("--db", default="siyaj.db")
     p.add_argument("--format", choices=["hosts", "rpz", "json"], default="hosts")
     sub.add_parser("brands")
+    p = sub.add_parser("scan", help="scan files/dirs for impersonation links (CI gate)")
+    p.add_argument("paths", nargs="+")
+    p.add_argument("--fail-on", default="high",
+                   help="high|review|low or a score 0-1 (default high)")
+    p.add_argument("--format", choices=["text", "json", "sarif"], default="text")
+    p.add_argument("--allow-file", default="",
+                   help="hosts to suppress, one per line (# comments)")
+    p.add_argument("--db", default="", help="apply this Siyaj DB's local blocklist")
 
     args = ap.parse_args(argv)
     try:
@@ -79,6 +87,36 @@ def _run(args):
                                      args.url or DEFAULT_FEED), indent=1))
     elif args.cmd == "blocklist":
         sys.stdout.write(Store(args.db).export_blocklist(args.format))
+    elif args.cmd == "scan":
+        from . import __version__
+        from .scan import (format_sarif, format_text, load_allow_file,
+                           parse_fail_on, scan_paths)
+        if args.db and not __import__("os").path.exists(args.db):
+            print(f"refused: db: no such Siyaj database {args.db!r}",
+                  file=sys.stderr)
+            return 3
+        if args.db:
+            store = Store(args.db)
+            base = Engine.from_store(store) if store.list_brands() else Engine()
+
+            class _Blocked:
+                def check_url(self, url):
+                    return apply_blocklist(store, base.check_url(url))
+            engine = _Blocked()
+        else:
+            engine = Engine()
+        result = scan_paths(engine, args.paths,
+                            fail_on=parse_fail_on(args.fail_on),
+                            allow_hosts=(load_allow_file(args.allow_file)
+                                         if args.allow_file else ()))
+        if args.format == "json":
+            print(json.dumps(result, ensure_ascii=False, indent=1))
+        elif args.format == "sarif":
+            print(json.dumps(format_sarif(result, __version__),
+                             ensure_ascii=False, indent=1))
+        else:
+            print(format_text(result))
+        return 1 if result["blocking"] else 0
     elif args.cmd == "brands":
         for b in BRANDS:
             print(f"{b.name_en} | {b.name_ar} | {', '.join(b.domains)}")
