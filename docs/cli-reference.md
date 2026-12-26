@@ -10,6 +10,9 @@ siyaj serve [--host --port --db]    # API + Arabic console (SIYAJ_TOKEN)
 siyaj worker [--db] [--once]        # process feed-ingestion job queue
 siyaj feed [--db] [--url]           # ingest a threat feed now (default OpenPhish)
 siyaj blocklist [--format hosts|rpz|json]
+siyaj scan <paths...> [--fail-on high|review|0-1] [--format text|json|sarif]
+                       [--allow-file hosts.txt] [--db siyaj.db]  # CI gate:
+                       # exit 1 blocking, 0 clean, 3 contract refusal
 ```
 
 ## API (bearer token when SIYAJ_TOKEN set)

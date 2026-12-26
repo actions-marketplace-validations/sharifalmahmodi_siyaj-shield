@@ -1,0 +1,36 @@
+{
+ "legacy_0.5.0_measured_live": {
+  "check_url_high_exit": 0,
+  "scan_subcommand": "absent (exit 2)",
+  "action_yml": "absent"
+ },
+ "fixture": {
+  "planted_high": 4,
+  "blocking": 4,
+  "suppressed": 1,
+  "counters": {
+   "files_scanned": 2,
+   "files_skipped_binary": 0,
+   "files_skipped_large": 0,
+   "urls_found": 9,
+   "urls_unique": 9,
+   "urls_invalid": 0
+  },
+  "sarif_results": 4,
+  "seconds": 0.066
+ },
+ "self_scan_readme_docs_examples": {
+  "blocking": 0,
+  "suppressed_declared": 13,
+  "counters": {
+   "files_scanned": 20,
+   "files_skipped_binary": 7,
+   "files_skipped_large": 0,
+   "urls_found": 16,
+   "urls_unique": 14,
+   "urls_invalid": 0
+  },
+  "seconds": 0.12
+ },
+ "headline_metrics": "unchanged (declared, not re-run)"
+}
