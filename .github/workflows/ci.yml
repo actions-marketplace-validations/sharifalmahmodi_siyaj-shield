@@ -20,3 +20,15 @@ jobs:
           siyaj check-url https://alrajhi-secure-verify.xyz/login
           siyaj check-url https://www.alrajhibank.com.sa/login
           siyaj brands | head -5
+
+  link-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Self-scan through the shipped action
+        uses: ./
+        with:
+          paths: "README.md docs examples"
+          fail-on: "high"
+          allow-file: ".siyaj-allow"
+          sarif: "siyaj.sarif"
