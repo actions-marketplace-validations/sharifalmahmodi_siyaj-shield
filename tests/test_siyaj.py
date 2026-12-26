@@ -14,6 +14,7 @@ from siyaj.features import FEATURE_NAMES, extract
 from siyaj.message import normalize_ar, score_message
 from siyaj.report import warning_sheet
 from siyaj.store import Store, apply_blocklist
+from siyaj.scan import extract_urls, format_sarif, parse_fail_on, scan_paths
 from siyaj.taqlid import (registrable_domain, score_host, score_url,
                           skeleton, strip_lures, weighted_distance)
 
@@ -393,6 +394,79 @@ class TestBlocklistEnforcement(unittest.TestCase):
             "https://www.alrajhibank.com.sa/login"))
         self.assertEqual((v["score"], v["blocked"], v["official"]),
                          (1.0, True, True))
+
+
+class ScanGateTests(unittest.TestCase):
+    def setUp(self):
+        self.engine = Engine()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def write(self, name, text):
+        path = os.path.join(self.tmp.name, name)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        return path
+
+    def test_extract_markdown_html_arabic_and_ipv6(self):
+        self.assertEqual(
+            extract_urls("[bank](https://www.arabbank.com) and "
+                         '<a href="https://example.com/x">y</a>'),
+            ["https://www.arabbank.com", "https://example.com/x"])
+        self.assertEqual(extract_urls("رابط https://example.com/login، الآن"),
+                         ["https://example.com/login"])
+        self.assertEqual(extract_urls("http://[::1]/login"),
+                         ["http://[::1]/login"])
+        self.assertEqual(extract_urls("see www.stcpay.com.sa now"),
+                         ["https://www.stcpay.com.sa"])
+
+    def test_scan_blocks_high_and_passes_official(self):
+        bad = self.write("bad.md",
+                         "[x](https://alrajhi-secure-verify.xyz/login)\n")
+        result = scan_paths(self.engine, [bad])
+        self.assertEqual(result["blocking"], 1)
+        self.assertEqual(result["findings"][0]["line"], 1)
+        good = self.write("good.md", "[x](https://www.arabbank.com)\n")
+        result = scan_paths(self.engine, [good])
+        self.assertEqual(result["blocking"], 0)
+        self.assertTrue(result["findings"][0]["official"])
+
+    def test_suppression_is_counted_never_silent(self):
+        path = self.write(
+            "doc.md",
+            "example https://alrajhi-secure.xyz/login <!-- siyaj:allow -->\n"
+            "other https://absher.secure-update.top/\n")
+        result = scan_paths(self.engine, [path],
+                            allow_hosts=["absher.secure-update.top"])
+        self.assertEqual(result["blocking"], 0)
+        self.assertEqual(len(result["suppressed"]), 2)
+        self.assertEqual({f["suppressed_by"] for f in result["suppressed"]},
+                         {"inline siyaj:allow", "allow-file"})
+
+    def test_contract_refusals_by_name(self):
+        with self.assertRaises(RequestError):
+            scan_paths(self.engine, [os.path.join(self.tmp.name, "nope.md")])
+        for bad in ("urgent", "1.5", "-0.1"):
+            with self.assertRaises(RequestError):
+                parse_fail_on(bad)
+        self.assertEqual(parse_fail_on("review"), 0.45)
+        self.assertEqual(parse_fail_on("0.9"), 0.9)
+
+    def test_sarif_shape_and_binary_skip(self):
+        path = self.write("bad.md",
+                          "[x](https://alrajhi-secure-verify.xyz/login)\n")
+        with open(os.path.join(self.tmp.name, "img.png"), "wb") as fh:
+            fh.write(b"\x89PNG\x00https://alrajhi-secure.xyz")
+        result = scan_paths(self.engine, [self.tmp.name])
+        self.assertEqual(result["counters"]["files_skipped_binary"], 1)
+        sarif = format_sarif(result, "0.6.0")
+        self.assertEqual(sarif["version"], "2.1.0")
+        run = sarif["runs"][0]
+        self.assertEqual(run["tool"]["driver"]["name"], "Siyaj")
+        self.assertEqual(len(run["results"]), 1)
+        loc = run["results"][0]["locations"][0]["physicalLocation"]
+        self.assertEqual(loc["region"]["startLine"], 1)
+        self.assertTrue(loc["artifactLocation"]["uri"].endswith("bad.md"))
 
 
 if __name__ == "__main__":
