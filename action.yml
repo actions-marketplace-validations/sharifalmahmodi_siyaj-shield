@@ -1,0 +1,53 @@
+name: "Siyaj link scan"
+description: "Fail CI when a repository link impersonates an Arab brand (TAQLID) or looks like phishing. Offline; scanned URLs are never fetched."
+author: "Sharif Ahmed Mohammed Musaed AL-MAHMODI"
+branding:
+  icon: "shield"
+  color: "green"
+inputs:
+  paths:
+    description: "Space-separated files/directories to scan"
+    required: false
+    default: "."
+  fail-on:
+    description: "high, review, low, or a score between 0 and 1"
+    required: false
+    default: "high"
+  allow-file:
+    description: "Optional host allowlist file (one host per line, # comments)"
+    required: false
+    default: ""
+  sarif:
+    description: "Optional path to also write SARIF 2.1.0 results (upload with github/codeql-action/upload-sarif)"
+    required: false
+    default: ""
+  python-version:
+    description: "Python version used to run Siyaj"
+    required: false
+    default: "3.12"
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install Siyaj from this action's checkout
+      shell: bash
+      run: pip install --quiet "${{ github.action_path }}"
+    - name: Scan links
+      shell: bash
+      env:
+        SIYAJ_PATHS: ${{ inputs.paths }}
+        SIYAJ_FAIL_ON: ${{ inputs.fail-on }}
+        SIYAJ_ALLOW_FILE: ${{ inputs.allow-file }}
+        SIYAJ_SARIF: ${{ inputs.sarif }}
+      run: |
+        args=(scan $SIYAJ_PATHS --fail-on "$SIYAJ_FAIL_ON")
+        if [ -n "$SIYAJ_ALLOW_FILE" ]; then args+=(--allow-file "$SIYAJ_ALLOW_FILE"); fi
+        set +e
+        siyaj "${args[@]}"
+        code=$?
+        if [ -n "$SIYAJ_SARIF" ]; then
+          siyaj "${args[@]}" --format sarif > "$SIYAJ_SARIF"
+        fi
+        exit $code

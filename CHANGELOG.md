@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.6.0 — 2026-12-27
+- CI link-scan gate (distribution door): `siyaj scan <paths...>` extracts
+  URLs from Markdown/HTML/bare/Arabic text, scores each with the same
+  engine, reports `file:line` + band/score/brand, and exits 1 when any
+  unsuppressed finding reaches `--fail-on` (default high), 0 clean, 3
+  contract refusal by name. `--format sarif` emits SARIF 2.1.0 for
+  GitHub code scanning; `--format json` is machine-readable. Suppression
+  is explicit and counted (inline `siyaj:allow`, `--allow-file` host
+  list) so security docs can quote example phishing URLs. Composite
+  `action.yml` (`uses: sharifalmahmodi/siyaj-shield@v0.6.0`) and this
+  repo's CI now self-scans README/docs/examples through that action.
+  Before (0.5.0, measured live): `check-url` on a high URL exited 0, no
+  scan subcommand, no action — Siyaj could not gate anything. Benchmark
+  (`scripts/scan_gate_benchmark.py`, `docs/scan-gate.json`): planted
+  fixture 4/4 high blocking (3 impersonation + localhost), 1 declared
+  suppression, official/benign pass; self-scan 20 files/16 URLs, 0
+  blocking, 13 declared suppressions, ~0.12s. Declared limits: regex
+  text extraction, no JS/redirects/fetching. Headline TAQLID/model
+  metrics unchanged (declared, not re-run). 5 new tests (52 total).
+
 ## 0.5.0 — 2026-12-26
 - Blocklist enforcement consistency: an analyst-blocked host now stays
   blocked through every door. Before, only `POST /api/check/url` applied

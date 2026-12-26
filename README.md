@@ -70,6 +70,38 @@ SIYAJ_TOKEN=change-me siyaj serve --port 8790              # console + API
 docker compose up -d                                       # api + worker
 ```
 
+## CI link-scan gate (0.6.0)
+
+Gate a repository's own links — docs, README, support pages — against
+brand impersonation, offline (scanned URLs are never fetched):
+
+```bash
+siyaj scan README.md docs --fail-on high          # exit 1 if any link is high
+siyaj scan . --format sarif > siyaj.sarif          # GitHub code scanning
+```
+
+Or as a GitHub Action in any repo:
+
+```yaml
+- uses: sharifalmahmodi/siyaj-shield@v0.6.0
+  with:
+    paths: "README.md docs"
+    fail-on: "high"
+    sarif: "siyaj.sarif"
+```
+
+Extraction covers Markdown/HTML/bare/Arabic-text URLs; findings report
+`file:line`, band, score and impersonated brand. Suppression for quoted
+example phishing URLs is explicit and counted — inline `siyaj:allow` on
+the line or a host in `--allow-file` — never silent. Measured on a
+planted fixture (4/4 high caught, official/benign pass) and on this
+repo itself (0 blocking, 13 declared suppressions):
+`scripts/scan_gate_benchmark.py`, `docs/scan-gate.json`. Declared
+limits: regex extraction over text only, no JS rendering, no redirect
+following, obfuscated/split URLs missed.
+
+![Scan gate output](docs/screenshots/08-scan-gate.png)
+
 ## TAQLID — the original algorithm
 
 **TAQLID** (تقليد, "imitation"; Transliteration-Aware Quantified Lookalike
