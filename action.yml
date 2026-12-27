@@ -1,5 +1,5 @@
 name: "Siyaj link scan"
-description: "Fail CI when a repository link impersonates an Arab brand (TAQLID) or looks like phishing. Offline; scanned URLs are never fetched."
+description: "Fail CI when a repository link impersonates an Arab brand (TAQLID) or looks like phishing. Offline; URLs are never fetched."
 author: "Sharif Ahmed Mohammed Musaed AL-MAHMODI"
 branding:
   icon: "shield"
