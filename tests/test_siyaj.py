@@ -469,5 +469,68 @@ class ScanGateTests(unittest.TestCase):
         self.assertTrue(loc["artifactLocation"]["uri"].endswith("bad.md"))
 
 
+class MessageCoverageTests(unittest.TestCase):
+    """0.7.0: a scam message must not hide its link behind padding,
+    a bare ccTLD host, or the scan gate's scheme-only extraction."""
+
+    def setUp(self):
+        self.engine = Engine()
+
+    def test_padding_cannot_hide_impersonation_link(self):
+        evil = "https://alrajhi-secure-verify.xyz/login"
+        lure = "عميلنا العزيز سيتم إيقاف حسابك، حدّث بياناتك "
+        for pad in ([f"https://example{i}.com/page" for i in range(20)],
+                    ["https://example.com"] * 5):
+            v = self.engine.check_message(lure + " ".join(pad + [evil]))
+            self.assertEqual(v["band"], "high")
+            self.assertEqual(v["urls_unchecked"], 0)
+        v = self.engine.check_message(
+            lure + " ".join(["https://example.com"] * 5 + [evil]))
+        self.assertEqual(v["urls_duplicates"], 4)
+        self.assertEqual(len(v["url_verdicts"]), 2)
+
+    def test_bare_domain_forms_extracted_and_scored(self):
+        for form in ("alrajhi-secure.ye/login", "alrajhi-secure.jo/login",
+                     "alrajhi-secure.app/login",
+                     "sub.alrajhi-secure.xyz/login",
+                     "alrajhi-secure.gov.sa/login",
+                     "arabbank.com@evil.xyz/login",
+                     "www.alrajhi-secure.ye/login"):
+            self.assertEqual(score_message(f"حدّث بياناتك {form} الآن")["urls"],
+                             [form], form)
+            self.assertEqual(
+                self.engine.check_message("حدّث بياناتك " + form)["band"],
+                self.engine.check_url(form)["band"], form)
+            self.assertTrue(extract_urls(f"see {form} now"), form)
+        self.assertEqual(score_message("(alrajhi-secure.xyz/login)")["urls"],
+                         ["alrajhi-secure.xyz/login"])
+        self.assertEqual(score_message("رابط alrajhi-secure.xyz، الآن")["urls"],
+                         ["alrajhi-secure.xyz"])
+        # Controls: filenames/version strings extract nothing, benign
+        # and official bare links stay low.
+        self.assertEqual(score_message(
+            "README.md model.json action.yml pyproject.toml v0.6.0")["urls"],
+            [])
+        self.assertEqual(self.engine.check_message(
+            "ادخل من arabbank.com الرسمي")["band"], "low")
+
+    def test_url_cap_prioritises_risk_and_declares_unchecked(self):
+        import siyaj.engine as engine_module
+        evil = "https://alrajhi-secure-verify.xyz/login"
+        benign = [f"https://example{i}.com/page" for i in range(20)]
+        old_cap = engine_module.MAX_MESSAGE_URLS
+        engine_module.MAX_MESSAGE_URLS = 5
+        try:
+            v = self.engine.check_message(" ".join(benign + [evil]))
+            self.assertEqual(v["band"], "high")  # evil selected, not padded out
+            self.assertEqual(v["urls_unchecked"], 16)
+            self.assertEqual(v["urls_checked"], 5)
+            v = self.engine.check_message(" ".join(benign))
+            self.assertEqual(v["urls_unchecked"], 15)
+            self.assertNotEqual(v["band"], "low")  # unchecked floor
+        finally:
+            engine_module.MAX_MESSAGE_URLS = old_cap
+
+
 if __name__ == "__main__":
     unittest.main()
