@@ -11,10 +11,18 @@ import math
 import os
 
 from .brands import BRANDS, Brand
-from .features import FEATURE_NAMES, extract
+from .features import FEATURE_NAMES, SHORTENERS, SUSPICIOUS_TLD, extract
 from .message import score_message
 from .request import RequestError, validate_text, validate_url
-from .taqlid import host_of, score_url
+from .taqlid import LURE_WORDS, host_of, registrable_domain, score_url, skeleton
+
+# Full-check cap for URLs embedded in one message (0.7.0). Before, only
+# the first 5 extracted URLs were scored, so five benign links (or five
+# copies of one) hid a sixth impersonation link entirely. Now every
+# unique URL is scored up to this cap; beyond it, cheap risk signals
+# choose which URLs get the full check and the rest are counted in
+# ``urls_unchecked`` and floor the band at review (never silent low).
+MAX_MESSAGE_URLS = 100
 
 _MODEL_PATH = os.path.join(os.path.dirname(__file__), "model.json")
 
@@ -84,20 +92,71 @@ class Engine:
                 "taqlid": round(tq["score"], 4), "url_model": round(p_model, 4),
                 "reasons_ar": reasons_ar, "reasons_en": reasons_en}
 
+    def _url_priority(self, url: str, token_skeletons) -> int:
+        """Cheap risk signals used only to choose which embedded URLs
+        get a full check when a message carries more than the cap.
+        Brand-token presence dominates: padding with benign links cannot
+        outrank an impersonation link, and decoys carrying brand tokens
+        or lure words are themselves scored."""
+        points = 0
+        if any(tok in skeleton(url) for tok in token_skeletons):
+            points += 4
+        authority = url.split("://", 1)[-1].split("/")[0]
+        if "@" in authority:
+            points += 2
+        try:
+            host = host_of(url)
+        except ValueError:
+            host = ""
+        if "xn--" in host:
+            points += 2
+        if host.rsplit(".", 1)[-1] in SUSPICIOUS_TLD:
+            points += 2
+        if host and all(c.isdigit() or c == "." for c in host):
+            points += 2
+        if registrable_domain(host) in SHORTENERS:
+            points += 1
+        if host.count("-") >= 2:
+            points += 1
+        lowered = url.lower()
+        points += min(3, sum(1 for w in LURE_WORDS if w in lowered))
+        return points
+
     def check_message(self, text: str) -> dict:
         text = validate_text(text)
         msg = score_message(text)
         # Embedded URLs are attacker text, not operator input: a malformed
         # one is skipped and counted, never a crash of the message check.
+        # Duplicates collapse first (five copies of one benign link must
+        # not consume the budget), then every unique URL is scored up to
+        # MAX_MESSAGE_URLS, risk-prioritised beyond it (0.7.0).
+        unique = list(dict.fromkeys(msg["urls"]))
+        unchecked = 0
+        if len(unique) > MAX_MESSAGE_URLS:
+            token_skeletons = {skeleton(t) for b in self.brands
+                               for t in b.all_tokens if len(skeleton(t)) >= 5}
+            ranked = sorted(range(len(unique)),
+                            key=lambda i: (-self._url_priority(
+                                unique[i], token_skeletons), i))
+            chosen = set(ranked[:MAX_MESSAGE_URLS])
+            unchecked = len(unique) - MAX_MESSAGE_URLS
+            unique = [u for i, u in enumerate(unique) if i in chosen]
         url_verdicts, refused = [], 0
-        for u in msg["urls"][:5]:
+        for u in unique:
             try:
                 url_verdicts.append(self.check_url(u))
             except RequestError:
                 refused += 1
         worst = max([v["score"] for v in url_verdicts], default=0.0)
         score = max(worst, msg["score"] * 0.8 if url_verdicts else msg["score"] * 0.6)
+        if unchecked:
+            # Links we did not score cannot clear the message: floor at
+            # review and say how many went unchecked (declared 0.7.0).
+            score = max(score, 0.45)
         band = "high" if score >= 0.75 else "review" if score >= 0.45 else "low"
         return {"input": text[:500], "score": round(score, 4), "band": band,
                 "message": msg, "url_verdicts": url_verdicts,
-                "urls_refused": refused}
+                "urls_refused": refused,
+                "urls_checked": len(url_verdicts) + refused,
+                "urls_unchecked": unchecked,
+                "urls_duplicates": len(msg["urls"]) - len(set(msg["urls"]))}

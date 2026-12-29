@@ -13,22 +13,19 @@ documentation can quote example phishing URLs without disabling the gate.
 Declared limits: regex extraction over text only — no JavaScript
 rendering, no redirect following, no fetching of the scanned URLs.
 Obfuscated or split-across-lines URLs are missed; the gate scores the
-link as written, offline.
+link as written, offline. Extraction is shared with the message door
+(0.7.0): scheme, www. and bare-host forms (known-TLD list, so
+filenames/version strings extract nothing; a bare filename whose
+extension is a real gTLD, e.g. archive.zip, extracts as a host and can
+be suppressed explicitly). Before 0.7.0 only scheme/www forms were
+extracted, so a bare impersonation domain passed the gate unseen.
 """
 from __future__ import annotations
 
 import os
-import re
 
+from .message import extract_urls as _extract_urls
 from .request import RequestError
-
-# http(s) URL, allowing a bracketed IPv6 host; or a bare www. host.
-_URL_RE = re.compile(
-    r"https?://(?:\[[0-9a-fA-F:]+\]|[^\s<>\"'\)\]}]+)"
-    r"(?:[^\s<>\"'\)\]}]*)"
-    r"|www\.[^\s<>\"'\)\]}]+",
-    re.IGNORECASE)
-_TRAILING = ".,;:!?`~*_،؛؟»"
 _SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv",
               "build", "dist", ".tox"}
 _BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf",
@@ -68,16 +65,10 @@ def _allowed(host: str, allow_hosts: list[str]) -> bool:
 
 
 def extract_urls(line: str) -> list[str]:
-    urls = []
-    for match in _URL_RE.finditer(line):
-        url = match.group(0).rstrip(_TRAILING)
-        # A closing paren swallowed from Markdown [text](url) is already
-        # excluded; an unmatched ')' inside a path is kept only if balanced.
-        while url.endswith(")") and url.count("(") < url.count(")"):
-            url = url[:-1]
-        if url:
-            urls.append(url if "://" in url else "https://" + url)
-    return urls
+    """Shared extraction (siyaj.message), normalized to scheme form so
+    findings and the allow-file compare like with like."""
+    return [url if "://" in url else "https://" + url
+            for url in _extract_urls(line)]
 
 
 def _iter_files(paths: list[str]):
