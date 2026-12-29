@@ -33,7 +33,7 @@ messages and verdicts never leave the building.
 | `brands.py` | Curated Arab brand registry; operators add their own via API/DB |
 | `features.py` | Offline lexical URL features (suspect URLs are never fetched) |
 | `engine.py` | TAQLID + logistic model + message lexicon → banded verdict with bilingual reasons |
-| `message.py` | Arabic scam-message lexicon layer (transparent, unvalidated, labelled) |
+| `message.py` | Arabic scam-message lexicon layer (transparent, unvalidated, labelled) + shared scheme/www/bare-host URL extraction (0.7.0) |
 | `store.py` | SQLite: brands, verdicts, incidents, blocklist, audit, job queue |
 | `server.py` | HTTP API + Arabic RTL analyst console, bearer-token auth |
 | `worker.py` | Threat-feed ingestion jobs (score feed URLs, never visit them) |

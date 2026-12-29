@@ -1,0 +1,241 @@
+{
+ "evil_direct": {
+  "score": 1.0,
+  "band": "high"
+ },
+ "padding": {
+  "unique_5": {
+   "score": 1.0,
+   "band": "high",
+   "urls_extracted": 6,
+   "url_verdicts": 6
+  },
+  "unique_20": {
+   "score": 1.0,
+   "band": "high",
+   "urls_extracted": 21,
+   "url_verdicts": 21
+  },
+  "unique_50": {
+   "score": 1.0,
+   "band": "high",
+   "urls_extracted": 51,
+   "url_verdicts": 51
+  },
+  "duplicates_5": {
+   "score": 1.0,
+   "band": "high",
+   "urls_extracted": 6,
+   "url_verdicts": 2
+  }
+ },
+ "bare_forms": [
+  {
+   "form": "alrajhi-secure.ye/login",
+   "extracted": [
+    "alrajhi-secure.ye/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.9773
+  },
+  {
+   "form": "alrajhi-secure.jo/login",
+   "extracted": [
+    "alrajhi-secure.jo/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.9773
+  },
+  {
+   "form": "alrajhi-secure.qa/login",
+   "extracted": [
+    "alrajhi-secure.qa/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.9773
+  },
+  {
+   "form": "alrajhi-secure.kw/login",
+   "extracted": [
+    "alrajhi-secure.kw/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.9773
+  },
+  {
+   "form": "alrajhi-secure.ma/login",
+   "extracted": [
+    "alrajhi-secure.ma/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.9773
+  },
+  {
+   "form": "alrajhi-secure.dz/login",
+   "extracted": [
+    "alrajhi-secure.dz/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.9773
+  },
+  {
+   "form": "alrajhi-secure.lb/login",
+   "extracted": [
+    "alrajhi-secure.lb/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.9773
+  },
+  {
+   "form": "alrajhi-secure.app/login",
+   "extracted": [
+    "alrajhi-secure.app/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.981
+  },
+  {
+   "form": "alrajhi-secure.live/login",
+   "extracted": [
+    "alrajhi-secure.live/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.9841
+  },
+  {
+   "form": "alrajhi-secure.cc/login",
+   "extracted": [
+    "alrajhi-secure.cc/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.9773
+  },
+  {
+   "form": "alrajhi-secure.me/login",
+   "extracted": [
+    "alrajhi-secure.me/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.9773
+  },
+  {
+   "form": "alrajhi-secure.io/login",
+   "extracted": [
+    "alrajhi-secure.io/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.9773
+  },
+  {
+   "form": "sub.alrajhi-secure.xyz/login",
+   "extracted": [
+    "sub.alrajhi-secure.xyz/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.9989
+  },
+  {
+   "form": "login.alrajhi-secure.com.sa/x",
+   "extracted": [
+    "login.alrajhi-secure.com.sa/x"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.9834
+  },
+  {
+   "form": "alrajhi-secure.gov.sa/login",
+   "extracted": [
+    "alrajhi-secure.gov.sa/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.988
+  },
+  {
+   "form": "arabbank.com@evil.xyz/login",
+   "extracted": [
+    "arabbank.com@evil.xyz/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.9927
+  },
+  {
+   "form": "аlrajhi-secure.xyz/login",
+   "extracted": [
+    "аlrajhi-secure.xyz/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.9994
+  },
+  {
+   "form": "www.alrajhi-secure.ye/login",
+   "extracted": [
+    "www.alrajhi-secure.ye/login"
+   ],
+   "direct_band": "high",
+   "message_band": "high",
+   "message_score": 0.9528
+  }
+ ],
+ "bare_exact_extracted": 18,
+ "bare_band_parity": 18,
+ "trailing_punctuation": {
+  "paren": [
+   "alrajhi-secure.xyz/login"
+  ],
+  "arabic_comma": [
+   "alrajhi-secure.xyz"
+  ]
+ },
+ "scan_bare_extracted": 18,
+ "controls": {
+  "filenames_extracted": [],
+  "scan_filenames_extracted": [],
+  "benign_arabic_band": "low",
+  "official_bare": {
+   "score": 0.0,
+   "band": "low"
+  },
+  "benign_links_band": "low"
+ },
+ "cap_evil_last": {
+  "score": 1.0,
+  "band": "high",
+  "url_verdicts": 100,
+  "urls_unchecked": 51,
+  "seconds": 0.894
+ },
+ "cap_benign_only": {
+  "score": 0.732,
+  "band": "review",
+  "url_verdicts": 100,
+  "urls_unchecked": 50,
+  "seconds": 0.896
+ },
+ "legacy_0.6.0_measured": {
+  "padding_band_all": "review",
+  "padding_score_all": 0.5091,
+  "bare_exact_extracted": "2/18",
+  "bare_band_parity": "5/18",
+  "scan_bare_extracted": "1/18",
+  "cap_evil_last_band": "review",
+  "urls_unchecked": "not reported"
+ },
+ "headline_metrics": "unchanged (declared, not re-run)"
+}

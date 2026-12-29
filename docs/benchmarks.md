@@ -112,3 +112,36 @@ brand's own official domain scoring review (0.682) instead of exempt.
 Controls: 8 verdicts byte-identical to 0.3.0, benign ≥0.75 share
 unchanged at 0.565%, 50/50 official domains exempt. Headline TAQLID and
 model AUCs declared unchanged, not re-run.
+
+## 8. Message-link coverage (0.7.0, 29 Dec 2026)
+
+Pre-registered bars in `scripts/message_coverage_benchmark.py`, raw
+results `docs/message-coverage.json`; legacy numbers measured on the
+0.6.0 code before the fix, fixed numbers through the real engine and
+extractors. Attack inputs are generated (disclosed); controls are
+benign/official links and filename strings.
+
+Before: `check-message` scored only the first 5 extracted URLs, so
+padding a scam-lexicon message with 5/20/50 unique benign links — or 5
+copies of one benign link — before a high impersonation link (direct
+score 1.000) dropped the message verdict to review 0.509 in every case.
+The extractor knew 13 TLDs and one label: of 18 bare forms (Arab
+ccTLDs, common phishing gTLDs, multi-label hosts, bare userinfo,
+Unicode homograph label, www form), 2/18 extracted exactly and 5/18
+reached the direct check-url band; 12 forms extracted nothing and
+verdicted low, and `alrajhi-secure.gov.sa` truncated to `gov.sa`
+(review). The scan extractor (scheme/www only) extracted 1/18.
+
+After: shared scheme/www/bare-host extraction (bare hosts need a known
+TLD), duplicate collapse, every unique embedded URL scored up to 100
+full checks with risk-prioritised selection beyond the cap and
+`urls_unchecked` declared. Padding and duplicate padding verdict high
+1.000 at every size; bare forms 18/18 exact, 18/18 band parity;
+scan-door bare extraction 18/18; 150 benign links + impersonation link
+last high with 51 unchecked (~0.9 s for 100 full checks), 150 benign
+alone review with 50 unchecked (unchecked links floor the band —
+declared trade-off, as are >100-link legitimate messages flooring at
+review and bare hosts under unlisted/Arabic-script TLDs). Controls
+unchanged: filenames/version strings extract nothing, benign Arabic
+and official/benign bare links stay low. Headline TAQLID/model metrics
+declared unchanged, not re-run.

@@ -5,6 +5,8 @@
 ```
 siyaj check-url <url> [--sheet]     # verdict JSON, or Arabic warning sheet
 siyaj check-message "<text>"        # message + embedded-URL verdict
+                                    # (every unique link scored, cap 100;
+                                    #  urls_unchecked declared, floor review)
 siyaj brands                        # list shipped brand registry
 siyaj serve [--host --port --db]    # API + Arabic console (SIYAJ_TOKEN)
 siyaj worker [--db] [--once]        # process feed-ingestion job queue
