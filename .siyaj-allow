@@ -10,3 +10,41 @@ elrajhi-login.top
 192.168.1.1
 2130706433
 ::1
+# Bare-host forms quoted in docs (extracted since 0.7.0): real same-brand
+# domains in other countries discussed as top false positives, quoted
+# impersonation examples, and IDN homograph examples in benchmark JSON.
+vodafone.de
+orange.fr
+zain.com
+telegram.me
+paypal.me
+tabii.com
+absher.secure-login.xyz
+fаwry.com
+fаաry.com
+qոbalahli.com
+qոьalahli.com
+rіyadbank.com
+rіуadbank.com
+νodafone.com
+νоdafone.com
+ьankalbilad.com
+ьankofafrica.com
+# Message-coverage benchmark examples quoted in docs/message-coverage.json
+# and docs/benchmarks.md (0.7.0).
+alrajhi-secure.ye
+alrajhi-secure.jo
+alrajhi-secure.qa
+alrajhi-secure.kw
+alrajhi-secure.ma
+alrajhi-secure.dz
+alrajhi-secure.lb
+alrajhi-secure.app
+alrajhi-secure.live
+alrajhi-secure.cc
+alrajhi-secure.me
+alrajhi-secure.io
+alrajhi-secure.gov.sa
+login.alrajhi-secure.com.sa
+evil.xyz
+аlrajhi-secure.xyz

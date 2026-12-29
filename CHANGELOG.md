@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.7.0 — 2026-12-29
+- Message-link coverage: a scam message can no longer hide its link.
+  Before, `check-message` scored only the first 5 extracted URLs —
+  padding with 5/20/50 unique benign links, or 5 copies of one benign
+  link, before the impersonation link dropped the verdict from high
+  1.000 to review 0.509 — and the message extractor knew 13 TLDs and
+  one label, so bare impersonation hosts on Arab ccTLDs
+  (.ye/.jo/.qa/.kw/.ma/.dz/.lb) and common phishing gTLDs
+  (.app/.live/.cc/.me/.io) extracted nothing and were never scored,
+  multi-label hosts were truncated (`alrajhi-secure.gov.sa` →
+  `gov.sa`, review instead of high), and trailing punctuation stayed
+  inside the URL. The scan gate extracted scheme/www only (bare
+  extraction 1/18), so a bare impersonation domain in a README passed
+  unseen. Now one shared extractor (scheme/www/bare-host; bare hosts
+  need a known TLD, so filenames/version strings still extract
+  nothing) serves both doors, duplicates collapse, and every unique
+  embedded URL is scored up to 100 full checks; beyond the cap, cheap
+  risk signals (brand-token presence first) prioritise, the remainder
+  is counted in the new `urls_unchecked` field (with `urls_checked` /
+  `urls_duplicates`), and unchecked links floor the band at review.
+  Pre-registered benchmark (`scripts/message_coverage_benchmark.py`,
+  `docs/message-coverage.json`): padding and duplicate padding high
+  1.000 at every size; bare forms 18/18 extracted exactly, 18/18 band
+  parity vs direct check-url (legacy 2/18, 5/18); scan-door bare
+  extraction 18/18 (legacy 1/18); 150 benign + impersonation last high
+  with 51 unchecked declared (~0.9 s), 150 benign alone review with 50
+  unchecked; controls (filenames, benign Arabic, official/benign bare
+  links) unchanged. Declared breaking/trade-offs: messages with >100
+  unique links floor at review even when benign, link-heavy messages
+  cost up to ~0.9 s, `url_verdicts` can now hold up to 100 entries,
+  bare hosts under unlisted/Arabic-script TLDs are missed without
+  scheme/www, bare filenames with real-gTLD extensions extract as
+  hosts, and the scan gate now reports bare domains in docs (quoted
+  examples need the existing counted suppression; this repo's
+  `.siyaj-allow` grew accordingly). Headline TAQLID/model metrics
+  unchanged (declared, not re-run). 3 new tests (55 total).
+
 ## 0.6.0 — 2026-12-27
 - CI link-scan gate (distribution door): `siyaj scan <paths...>` extracts
   URLs from Markdown/HTML/bare/Arabic text, scores each with the same
